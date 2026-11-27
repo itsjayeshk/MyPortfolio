@@ -2,7 +2,7 @@ import { profile } from "@/data/profile";
 export const runtime = "nodejs";
 export const revalidate = 3600;
 export async function GET() {
-  const username = process.env.GITHUB_USERNAME || profile.githubUsername;
+  const username = process.env.GITHUB_USERNAME || profile.handle;
   const headers: Record<string, string> = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "jayeshk.dev" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   try {

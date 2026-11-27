@@ -30,3 +30,18 @@ export const profile = {
   /** Put your photo in public/images/ and set this, e.g. "/images/jayesh.jpg". Leave null to hide it. */
   // photo: "/images/jayesh.png" as string | null,            WILL ADD IT LATER
 } as const;
+
+export const socialLinks = [
+  {
+    label: "GitHub",
+    href: "https://github.com/itsjayeshk",
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/jayesh-khandelwal-vit/",
+  },
+  {
+    label: "LeetCode",
+    href: "https://leetcode.com/u/itsjayeshk/",
+  },
+];

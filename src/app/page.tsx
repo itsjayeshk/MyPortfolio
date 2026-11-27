@@ -50,16 +50,7 @@ export default async function HomePage() {
           </div>
         </div>
         <aside className="hero-r" aria-label="Profile summary">
-          {profile.photo && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={profile.photo}
-              alt={`Portrait of ${profile.name}`}
-              width={160}
-              height={160}
-              style={{ width: 160, height: 160, objectFit: "cover", borderRadius: "50%", border: "1px solid var(--line)", marginBottom: 24, display: "block" }}
-            />
-          )}
+          
           <div className="spec">
             <div className="spec-h">
               <span className="lbl">Spec sheet</span>

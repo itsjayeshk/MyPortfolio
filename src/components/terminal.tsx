@@ -2,7 +2,7 @@
 import { FormEvent, useState } from "react";
 import { profile, skillGroups } from "@/data/profile";
 import { projects } from "@/data/projects";
-import { experience } from "@/data/experience";
+import { timeline } from "@/data/experience";
 import { useRouter } from "next/navigation";
 
 export function InteractiveTerminal() {
@@ -16,11 +16,21 @@ export function InteractiveTerminal() {
     let output = "Command not found. Type help for the available commands.";
     if (command === "clear") { setHistory([]); setValue(""); return; }
     if (command === "help") output = "help · about · projects · skills · experience · github · leetcode · resume · contact · clear";
-    if (command === "about") output = `${profile.name} — ${profile.title}. ${profile.summary}`;
-    if (command === "projects") output = projects.map((item) => `${item.index}  ${item.name}  [${item.status}]`).join("\n");
+  if (command === "about") output = `${profile.name} — ${profile.role}. ${profile.summary}`;
+    if (command === "projects") {
+  output = projects
+    .map((item, index) => `${index + 1}. ${item.name} [${item.status}]`)
+    .join("\n");
+}
     if (command === "skills") output = skillGroups.map((group) => `${group.name}: ${group.items.join(", ")}`).join("\n");
-    if (command === "experience") output = experience.map((item) => `${item.role} — ${item.organization} (${item.period})`).join("\n");
-    if (command === "github") { output = `GitHub profile: ${profile.githubUrl}`; }
+   if (command === "experience") {
+  output = timeline
+    .map((item) => `${item.title} — ${item.org} (${item.when})`)
+    .join("\n");
+}
+    if (command === "github") {
+  output = `GitHub profile: https://github.com/${profile.handle}`;
+}
     if (command === "leetcode") output = `${profile.leetcodeSolved} problems solved (resume snapshot). Contest rating and ranking are not confirmed.`;
     const routes: Record<string, string> = { resume: "/resume", contact: "/contact", projects: "/projects", experience: "/experience", about: "/about" };
     if (routes[command] && command !== "projects" && command !== "experience" && command !== "about") { router.push(routes[command]); output = `Opening ${routes[command]}…`; }

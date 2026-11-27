@@ -34,7 +34,7 @@ export const profile = {
 export const socialLinks = [
   {
     label: "GitHub",
-    href: "https://github.com/itsjayeshk",
+    href: `https://github.com/${profile.handle}`,
   },
   {
     label: "LinkedIn",
@@ -43,5 +43,29 @@ export const socialLinks = [
   {
     label: "LeetCode",
     href: "https://leetcode.com/u/itsjayeshk/",
+  },
+];
+
+
+export const skillGroups = [
+  {
+    name: "Programming Languages",
+    items: ["C++", "Python", "JavaScript", "TypeScript", "SQL"],
+  },
+  {
+    name: "Backend & Databases",
+    items: ["Node.js", "Next.js", "REST APIs", "PostgreSQL", "MongoDB"],
+  },
+  {
+    name: "AI / GenAI",
+    items: ["Generative AI", "RAG", "LangChain", "Gemini API", "Qdrant"],
+  },
+  {
+    name: "Tools & Technologies",
+    items: ["Git", "GitHub", "VS Code", "Docker", "Unity"],
+  },
+  {
+    name: "Computer Science",
+    items: ["Data Structures & Algorithms", "OOP", "DBMS", "System Design"],
   },
 ];

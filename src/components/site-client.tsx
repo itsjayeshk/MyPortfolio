@@ -12,7 +12,7 @@ const commands = [
   ...projects.map((project) => ({ label: `Project: ${project.name}`, href: `/projects/${project.slug}` })),
   { label: "Experience", href: "/experience" }, { label: "Developer activity", href: "/activity" }, { label: "Now", href: "/now" },
   { label: "Technical writing", href: "/blog" }, { label: "Ask KERNEL", href: "/ask" }, { label: "Contact", href: "/contact" },
-  { label: "Resume", href: "/resume" }, { label: "Guestbook", href: "/guestbook" }, { label: "GitHub profile", href: profile.githubUrl },
+  { label: "Resume", href: "/resume" }, { label: "Guestbook", href: "/guestbook" }, { label: "GitHub profile", href: `https://github.com/${profile.handle}` },
   ...socialLinks.filter((item) => item.label !== "Email" && item.label !== "GitHub").map((item) => ({ label: `${item.label} profile`, href: item.href })),
 ];
 

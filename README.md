@@ -1,97 +1,174 @@
-# jayeshk.dev
-
-Personal developer site for Jayesh Khandelwal: Nothing OS-inspired design (dot-matrix type, monochrome, red accent), a GitHub and LeetCode dashboard, a blog, a guestbook and KERNEL, a Groq-powered assistant that only talks about Jayesh.
-
-Stack: Next.js 15 (App Router), TypeScript, Tailwind CSS, Framer Motion, Lucide, PostgreSQL (guestbook only), Groq for the LLM.
-
-## Run locally
-
-```bash
-npm install
-cp .env.example .env.local   # then fill in what you need
-npm run dev                  # http://localhost:3000
-```
-
-Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
-
-## Where to edit content
-
-All content lives in `src/data/`. Nothing is duplicated in components.
-
-| File | What it controls |
+<div align="center">
+<img src="docs/banner.svg" alt="Jayesh Khandelwal, jayeshk.dev" width="100%">
+<br>
+**Personal developer site and AI assistant.**
+Nothing OS-inspired. Dot-matrix type, monochrome, one red accent.
+ 
+`Next.js 15` &nbsp;·&nbsp; `TypeScript` &nbsp;·&nbsp; `Tailwind CSS` &nbsp;·&nbsp; `Groq` &nbsp;·&nbsp; `PostgreSQL` &nbsp;·&nbsp; `Render`
+ 
+[jayeshk.dev](https://jayeshkdev.onrender.com) &nbsp;/&nbsp; [GitHub](https://github.com/itsjayeshk)
+ 
+</div>
+---
+ 
+## ▪ About
+ 
+My complete professional home on the internet: who I am, what I have built, what I am learning, and a way to talk to an assistant that knows my work.
+ 
+I am a computer science undergraduate at VIT Pune who builds full-stack products, backend systems and AI applications.
+ 
+## ▪ What is inside
+ 
+| Area | What it does |
 | --- | --- |
-| `profile.ts` | Name, intro, education, availability badge, resume path |
-| `social-links.ts` | Social URLs. `url: null` renders as "not set". Never guess handles |
-| `projects.ts` | Projects, status, repo and live URLs, screenshots |
-| `experience.ts` | Timeline |
-| `skills.ts` | Technologies |
-| `now.ts` | The Now page (empty until you fill it) |
-| `blog.ts` | Articles. The two present are labelled placeholders |
-
-Replace the resume by overwriting `public/resume/Jayesh_Khandelwal_Resume.pdf`. The phone number on the resume is deliberately not stored anywhere in code or in KERNEL's knowledge.
-
-## KERNEL (Groq)
-
-Set `GROQ_API_KEY` and `GROQ_MODEL` (copy the model id from the Groq console). The key is read only on the server in `src/app/api/chat/route.ts`.
-
-Request pipeline, in order:
-
-1. Body size limit (8 KB), per-IP rate limit (15 per 10 minutes) and a global limit.
-2. Validation: roles, message count (12), length (600 chars), control characters stripped.
-3. Keyword retrieval over the public knowledge base built from `src/data/`.
-4. Scope classifier: injection patterns, API key or environment questions and unrelated topics get the fixed refusal without calling the model.
-5. No supporting context means the fixed "I cannot confirm this from Jayesh's available information." reply, without calling the model.
-6. Groq call with rules first, retrieved text wrapped as untrusted data, no tools.
-7. Output validation: streaming is cut if text contains a key pattern or internal prompt markers.
-
-### Knowledge base and RAG decision
-
-Your public information is small, so KERNEL uses local keyword retrieval over typed data instead of Qdrant and an embeddings API. This is simpler, free and exact. `src/lib/rag/retrieve.ts` is the only file that would change to switch to vector search later (embeddings provider plus Qdrant). The ingestion script, Qdrant client and embeddings provider from the original brief are not built, because they would add cost and moving parts without improving answers at this size.
-
-## Integrations
-
-- **GitHub:** `src/lib/github`. Server-side, cached for an hour. `GITHUB_TOKEN` is optional and only raises rate limits. The contribution graph comes from the third-party `github-contributions-api.jogruber.de`; if it is down the graph shows a notice.
-- **LeetCode:** `src/lib/leetcode`. LeetCode has no official API. With `LEETCODE_USERNAME` set it calls LeetCode's unofficial GraphQL endpoint (cached for an hour, may break without notice). Without it the site shows the 471 solved count from the resume and nothing else.
-- **Contact form:** sends through Resend only when `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` are all set. Otherwise it tells the visitor it is not connected and shows your email. Honeypot field and 3 per hour per IP.
-- **Guestbook:** PostgreSQL via `DATABASE_URL`. New messages are stored unapproved and are not shown until you approve them. Schema is in `migrations/001_guestbook.sql` and is also created on first use.
-- **Analytics:** Plausible, cookie-free, enabled only if `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` is set. Events: project clicks, resume downloads, contact clicks, KERNEL messages.
-
-### Moderating the guestbook
-
-```sql
-SELECT id, name, message, website FROM guestbook_entries WHERE approved = FALSE;
-UPDATE guestbook_entries SET approved = TRUE WHERE id = 1;
-DELETE FROM guestbook_entries WHERE id = 1;
+| **Home** | Dot-matrix hero, spec sheet, featured projects, activity, timeline, terminal |
+| **Projects** | Case-study pages with status, stack, features and data flow |
+| **Experience** | Education, leadership, clubs and open source |
+| **Activity** | Live GitHub repositories and contributions, LeetCode statistics |
+| **KERNEL** | Streaming AI assistant that only answers questions about me |
+| **Terminal** | Interactive terminal that reads real site data. It never runs system commands |
+| **Command palette** | `Ctrl` / `Cmd` + `K` to jump anywhere. `Alt` + `K` opens KERNEL |
+| **Blog, Now, Resume** | Writing, what I am working on, downloadable PDF |
+| **Contact** | Email, social links and a validated form with spam protection |
+| **Guestbook** | Visitor messages, held for review before they appear |
+| **Theme** | Light and dark, respects reduced motion |
+ 
+## ▪ KERNEL
+ 
+KERNEL is a personal assistant that represents me. It is deliberately narrow.
+ 
+- Answers only about my background, projects, skills, experience and contact details.
+- Says *"I cannot confirm this from Jayesh's available information."* when the answer is not in its knowledge.
+- Refuses unrelated questions with a fixed reply, without calling the model.
+How a message is handled:
+ 
 ```
-
-## Features
-
-Routes: `/`, `/about`, `/projects`, `/projects/[slug]`, `/experience`, `/activity`, `/now`, `/blog`, `/blog/[slug]`, `/ask`, `/contact`, `/resume`, `/guestbook`, custom 404, error and loading states, `/api/health`.
-
-Also: command palette (Ctrl or Cmd + K), Alt + K opens KERNEL, interactive terminal on the home page (reads real data only), light and dark themes, reduced-motion support, sitemap, robots, canonical URLs, Open Graph, JSON-LD.
-
-## Deploy on Render
-
-1. Push this folder to a GitHub repository.
-2. In Render choose **New, Web Service**, pick the repo (or use **Blueprint** with `render.yaml`).
-3. Runtime Node. Build command `npm ci && npm run build`. Start command `npm run start`. Health check path `/api/health`.
-4. Add environment variables from `.env.example` (at minimum `NEXT_PUBLIC_SITE_URL`, `GROQ_API_KEY`, `GROQ_MODEL`). Render provides `PORT`; `next start` reads it.
-5. For the guestbook, create a Render PostgreSQL instance and paste its internal URL into `DATABASE_URL`.
-
-### Custom domain jayeshk.dev
-
-1. Buy or confirm ownership of `jayeshk.dev`.
-2. Render service, **Settings, Custom Domains, Add** `jayeshk.dev` and `www.jayeshk.dev`.
-3. At your DNS provider add the records Render shows (usually an `A` record for the apex and a `CNAME` for `www`).
-4. Click **Verify** in Render. HTTPS certificates are issued automatically after DNS resolves; check with `curl -I https://jayeshk.dev`.
-
-Nothing has been deployed from this session, and the domain has not been connected.
-
-## What you still need to supply
-
-- Social URLs: LinkedIn, Instagram, Discord, LeetCode, Codeforces, CodeChef
-- Project GitHub and live URLs, screenshots and written case-study sections
-- A profile photo (not added; none was supplied)
-- Groq API key and model name; optionally Resend, Postgres, GitHub token, LeetCode username, Plausible domain
-- Details of ShardX, ChaiDocs, Graph Theory Visualizer, 2D Physics Sandbox and the Unity games if you want case studies (they are not in the resume, so they are not listed)
-- Real blog posts, Now page content, Development philosophy and goals text on the About page
+request ─► size + rate limit ─► validation ─► retrieval ─► scope check ─► model ─► output check ─► stream
+```
+ 
+- Retrieved text is treated as untrusted data and wrapped separately from the rules.
+- The model has no tools, cannot run code and cannot read files or environment variables.
+- Streaming output is cut if it looks like a leaked key or internal prompt.
+- API keys stay on the server. Nothing secret uses a `NEXT_PUBLIC_` variable.
+## ▪ Stack
+ 
+| Layer | Choice |
+| --- | --- |
+| Framework | Next.js 15, App Router, route handlers on Node.js |
+| Language | TypeScript |
+| Styling | Tailwind CSS, CSS variables for the light and dark tokens |
+| Motion | Framer Motion, with reduced-motion support |
+| Icons | Lucide |
+| LLM | Groq API, streaming |
+| Retrieval | Local knowledge base, optional Gemini embeddings and Qdrant Cloud |
+| Database | PostgreSQL, guestbook only |
+| Email | Resend, only when configured |
+| Tests | Vitest |
+| Hosting | Render Web Service |
+ 
+## ▪ Design
+ 
+| Token | Light | Dark |
+| --- | --- | --- |
+| Background | `#FFFFFF` | `#101010` |
+| Text | `#111111` | `#F5F5F5` |
+| Secondary text | `#6B6B6B` | `#A0A0A0` |
+| Border | `#E5E5E5` | `#303030` |
+| Accent | `#E52424` | `#FF3737` |
+ 
+Type: **Doto** (dot-matrix headings), **Inter** (text), **JetBrains Mono** (labels and metadata).
+ 
+## ▪ Getting started
+ 
+Requires Node.js 20 or newer.
+ 
+```bash
+git clone https://github.com/itsjayeshk/MyPortfolio.git
+cd MyPortfolio
+npm install
+cp .env.example .env.local
+npm run dev
+```
+ 
+Open <http://localhost:3000>. The site runs without any keys. KERNEL, the guestbook and the contact form switch on when their variables are set.
+ 
+### Scripts
+ 
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run start` | Run the production build |
+| `npm run typecheck` | TypeScript check |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest |
+ 
+## ▪ Environment variables
+ 
+Copy `.env.example` to `.env.local`. **Never commit `.env.local`.**
+ 
+| Variable | Needed for |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, social previews |
+| `GROQ_API_KEY`, `GROQ_MODEL` | KERNEL |
+| `EMBEDDING_API_KEY`, `EMBEDDING_MODEL` | Optional semantic retrieval |
+| `QDRANT_URL`, `QDRANT_API_KEY`, `QDRANT_COLLECTION` | Optional semantic retrieval |
+| `GITHUB_USERNAME`, `GITHUB_TOKEN` | Activity page. The token is optional and raises rate limits |
+| `DATABASE_URL` | Guestbook |
+| `GUESTBOOK_ADMIN_TOKEN` | Guestbook moderation API |
+| `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Contact form email |
+| `NEXT_PUBLIC_LINKEDIN_URL`, `_INSTAGRAM_URL`, `_DISCORD_URL`, `_LEETCODE_URL`, `_CODEFORCES_URL`, `_CODECHEF_URL` | Social links. Leave blank until verified |
+| `NEXT_PUBLIC_ANALYTICS_SCRIPT_URL`, `NEXT_PUBLIC_ANALYTICS_WEBSITE_ID` | Optional analytics. Blank disables it |
+ 
+## ▪ Guestbook
+ 
+Messages are saved as **unapproved** and never shown until reviewed. Approve them with SQL in your database. All the commands are in [`sql/guestbook.sql`](sql/guestbook.sql).
+ 
+```sql
+SELECT id, name, message FROM guestbook_entries WHERE approved = FALSE;
+UPDATE guestbook_entries SET approved = TRUE WHERE id = 1;
+```
+ 
+## ▪ Project structure
+ 
+```
+src/
+  app/          pages and API route handlers
+  components/   layout, chat, terminal, dashboard, contact, ui
+  data/         profile, projects, skills, experience, social links
+  lib/          groq, rag, github, leetcode, database, security
+scripts/        knowledge ingestion
+knowledge-base/ approved public documents for retrieval
+migrations/     SQL schema
+sql/            reusable SQL commands
+tests/          Vitest suites
+public/         resume PDF, images, icons
+docs/           README assets
+```
+ 
+## ▪ Deploy on Render
+ 
+1. Push this repository to GitHub.
+2. In Render choose **New, Web Service** and select the repository.
+3. Runtime **Node**. Build command `npm ci && npm run build`. Start command `npm run start`.
+4. Health check path: `/api/health`.
+5. Add the environment variables from the table above.
+6. For the guestbook, create a Render PostgreSQL database in the **same region** as the web service and use its Internal Database URL. Use the External URL only from your own computer.
+7. Custom domain: **Settings, Custom Domains**, add the domain, create the DNS records Render shows, then verify. HTTPS is issued automatically.
+## ▪ Security
+ 
+- No secrets in the repository. `.env*` files are ignored.
+- Server-side rate limiting on chat, contact and guestbook.
+- Input validation and size limits on every API route.
+- Honeypot fields against bots.
+- The phone number on the resume is never stored in the code or in KERNEL's knowledge.
+## ▪ Content rules
+ 
+Nothing on the site is invented. Missing information is shown as *not set* instead of a guess, and placeholder articles are labelled as placeholders.
+ 
+---
+ 
+<div align="center">
+`jayeshk.dev` &nbsp;·&nbsp; Pune, India &nbsp;·&nbsp; © Jayesh Khandelwal
+ 
+</div>

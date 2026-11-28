@@ -309,6 +309,7 @@ button.chip:hover {
 .hero-l {
   flex: 1 1 560px;
   min-width: 0;
+  container-type: inline-size;   /* add this line */
 }
 .hero-r {
   flex: 0 1 380px;
@@ -316,9 +317,9 @@ button.chip:hover {
   width: 100%;
 }
 .name {
-  font-size: clamp(40px, 10.4vw, 132px);
+  font-size: clamp(36px, 12.5cqw, 120px);   /* was clamp(40px, 10.4vw, 132px) */
   margin: 28px 0 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;                    /* was anywhere */
 }
 .intro {
   max-width: 560px;

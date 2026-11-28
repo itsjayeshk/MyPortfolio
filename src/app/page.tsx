@@ -78,7 +78,7 @@ export default async function HomePage() {
             <div className="stats">
               <div className="stat"><b>{leetcode.total}</b><span>LeetCode solved</span></div>
               <div className="stat"><b>8.6</b><span>CGPA out of 10</span></div>
-              <div className="stat"><b>{projects.length}</b><span>Products deployed</span></div>
+              <div className="stat"><b>Multiple</b><span>Products deployed</span></div>
             </div>
           </div>
         </section>

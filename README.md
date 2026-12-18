@@ -7,7 +7,7 @@ Nothing OS-inspired. Dot-matrix type, monochrome, one red accent.
  
 `Next.js 15` &nbsp;·&nbsp; `TypeScript` &nbsp;·&nbsp; `Tailwind CSS` &nbsp;·&nbsp; `Groq` &nbsp;·&nbsp; `PostgreSQL` &nbsp;·&nbsp; `Render`
  
-[jayeshk.dev](https://jayeshkdev.onrender.com) &nbsp;/&nbsp; [GitHub](https://github.com/itsjayeshk)
+[jayeshk.dev](https://jayeshdev.onrender.com) &nbsp;/&nbsp; [GitHub](https://github.com/itsjayeshk)
  
 </div>
 ---

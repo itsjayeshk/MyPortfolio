@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { profile } from "@/data/profile";
 import PageHead from "@/components/ui/PageHead";
 import SocialLinks from "@/components/contact/SocialLinks";
 import ContactForm from "@/components/contact/ContactForm";
 import TrackedLink from "@/components/ui/TrackedLink";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { profile } = await getContent();
   return (
     <div className="wrap">
       <PageHead label="Contact" title="CONTACT" lead="Recruiters, engineers and collaborators are welcome to get in touch." />

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { posts, readingTime } from "@/data/blog";
 import PageHead from "@/components/ui/PageHead";
+import { getContent, readingTime } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -9,11 +9,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const { posts } = await getContent();
   const tags = Array.from(new Set(posts.flatMap((p) => p.tags))).sort();
   return (
     <div className="wrap">
-      <PageHead label="Blog" title="BLOG" lead="Technical writing. The two articles below are labelled placeholder templates until real posts replace them." />
+      <PageHead label="Blog" title="BLOG" lead="Technical writing about what I build and learn." />
       <div className="chips" style={{ marginBottom: 32 }} aria-label="Tags">
         {tags.map((t) => <span key={t} className="chip">#{t}</span>)}
       </div>

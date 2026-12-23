@@ -1,15 +1,22 @@
-import type { KnowledgeChunk } from "@/types";
-import { profile } from "@/data/profile";
-import { projects } from "@/data/projects";
-import { skills } from "@/data/skills";
-import { timeline } from "@/data/experience";
-import { socialLinks } from "@/data/social-links";
+import type { KnowledgeChunk, SiteContent } from "@/types";
+import { profile as defaultProfile } from "@/data/profile";
+import { projects as defaultProjects } from "@/data/projects";
+import { skills as defaultSkills } from "@/data/skills";
+import { timeline as defaultTimeline } from "@/data/experience";
+import { socialLinks as defaultSocial } from "@/data/social-links";
+
+export type KnowledgeSource = Pick<SiteContent, "profile" | "projects" | "skills" | "timeline" | "socialLinks"> & Partial<Pick<SiteContent, "posts">>;
 
 /**
  * Builds the public knowledge base from the same typed data the website renders.
  * Only public, approved information goes in. The phone number never exists in data/, so it cannot leak.
  */
-export function buildKnowledge(): KnowledgeChunk[] {
+export function buildKnowledge(src?: KnowledgeSource): KnowledgeChunk[] {
+  const profile = src?.profile ?? defaultProfile;
+  const projects = src?.projects ?? defaultProjects;
+  const skills = src?.skills ?? defaultSkills;
+  const timeline = src?.timeline ?? defaultTimeline;
+  const socialLinks = src?.socialLinks ?? defaultSocial;
   const chunks: KnowledgeChunk[] = [];
   const add = (c: Omit<KnowledgeChunk, "visibility">) => chunks.push({ ...c, visibility: "public" });
 
@@ -85,6 +92,16 @@ export function buildKnowledge(): KnowledgeChunk[] {
       ? `Availability status set by Jayesh: ${profile.availability.text}.`
       : "Jayesh has not marked himself as available.",
   });
+
+  for (const post of (src?.posts ?? []).filter((x) => !x.placeholder)) {
+    add({
+      id: `post-${post.slug}`,
+      title: post.title,
+      section: "Blog",
+      href: `/blog/${post.slug}`,
+      text: `Blog post "${post.title}" (${post.date}). ${post.excerpt} ${post.body.join(" ").slice(0, 1500)}`,
+    });
+  }
 
   return chunks;
 }

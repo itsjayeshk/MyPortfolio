@@ -3,7 +3,8 @@ import { getClientIp, rateLimit } from "@/lib/security/rate-limit";
 import { LIMITS, validateChatBody } from "@/lib/security/validate";
 import { classifyScope, OFF_TOPIC_MESSAGE, UNSUPPORTED_MESSAGE } from "@/lib/security/scope";
 import { retrieve } from "@/lib/rag/retrieve";
-import { knowledge } from "@/lib/rag/knowledge";
+import { buildKnowledge } from "@/lib/rag/knowledge";
+import { getContent } from "@/lib/content";
 import { buildMessages } from "@/lib/rag/prompt";
 import { isGroqConfigured, openGroqStream, toValidatedTextStream } from "@/lib/groq/client";
 
@@ -52,7 +53,8 @@ export async function POST(req: NextRequest) {
   // 4. Retrieval (also used for the scope check). Use the last two user turns so follow-ups still match.
   const userTurns = messages.filter((m) => m.role === "user");
   const query = userTurns.slice(-2).map((m) => m.content).join(" ");
-  const hits = retrieve(query, 5);
+  const knowledge = buildKnowledge(await getContent());
+  const hits = retrieve(query, 5, knowledge);
 
   // 5. Scope classification before any model call.
   const scope = classifyScope(last, { priorTurns: messages.length - 1, retrievalHit: hits.length > 0 });

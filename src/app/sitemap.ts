@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
-import { profile } from "@/data/profile";
-import { projects } from "@/data/projects";
-import { posts } from "@/data/blog";
+import { getContent } from "@/lib/content";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { profile, projects, posts } = await getContent();
   const base = profile.siteUrl.replace(/\/$/, "");
   const pages = ["", "/about", "/projects", "/experience", "/activity", "/now", "/blog", "/ask", "/contact", "/resume", "/guestbook"];
   return [

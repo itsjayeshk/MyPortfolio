@@ -1,21 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPost, posts, readingTime, relatedPosts } from "@/data/blog";
+import { getContent, readingTime, relatedPosts } from "@/lib/content";
+import PostBody from "@/components/ui/PostBody";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return posts.map((p) => ({ slug: p.slug }));
-}
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = (await getContent()).posts.find((x) => x.slug === slug);
   if (!post) return {};
   return {
     title: post.title,
@@ -28,9 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const { posts } = await getContent();
+  const post = posts.find((x) => x.slug === slug);
   if (!post) notFound();
-  const related = relatedPosts(post);
+  const related = relatedPosts(posts, post);
 
   return (
     <div className="wrap">
@@ -48,7 +46,7 @@ export default async function PostPage({ params }: Props) {
           </div>
         )}
         <div className="prose" style={{ marginTop: 32 }}>
-          {post.body.map((b, i) => (b.startsWith("## ") ? <h2 key={i}>{b.slice(3)}</h2> : <p key={i}>{b}</p>))}
+          <PostBody blocks={post.body} />
         </div>
       </article>
 

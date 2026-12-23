@@ -61,3 +61,39 @@ export interface KnowledgeChunk {
   text: string;
   visibility: "public";
 }
+
+export interface Profile {
+  name: string;
+  handle: string;
+  role: string;
+  location: string;
+  email: string;
+  siteUrl: string;
+  intro: string;
+  summary: string;
+  availability: { open: boolean; text: string };
+  leetcodeSolved: number;
+  education: { institution: string; degree: string; years: string; cgpa: string; hsc: string; ssc: string };
+  interests: string[];
+  resumePath: string;
+}
+
+export interface Now {
+  updatedAt: string;
+  building: string[];
+  learning: string[];
+  exploring: string[];
+  milestones: string[];
+  ongoing: string[];
+}
+
+/** Everything the public site renders. Defaults live in src/data, edits made in /admin live in the database. */
+export interface SiteContent {
+  profile: Profile;
+  socialLinks: SocialLink[];
+  projects: Project[];
+  skills: SkillGroup[];
+  timeline: TimelineItem[];
+  now: Now;
+  posts: BlogPost[];
+}

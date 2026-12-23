@@ -2,11 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { profile } from "@/data/profile";
-import { projects } from "@/data/projects";
-import { skills } from "@/data/skills";
-import { timeline } from "@/data/experience";
-import { socialLinks, getLink } from "@/data/social-links";
+import type { SiteContent } from "@/types";
 
 interface Line {
   text: string;
@@ -33,9 +29,12 @@ const PAGES: Record<string, string> = {
   resume: "/resume",
   guestbook: "/guestbook",
 };
-const OPEN_TARGETS = [...Object.keys(PAGES), ...projects.map((p) => p.slug)];
+export type TerminalData = Pick<SiteContent, "profile" | "projects" | "skills" | "timeline" | "socialLinks">;
 
-export default function Terminal() {
+export default function Terminal({ data }: { data: TerminalData }) {
+  const { profile, projects, skills, timeline, socialLinks } = data;
+  const getLink = (id: string) => socialLinks.find((l) => l.id === id);
+  const OPEN_TARGETS = [...Object.keys(PAGES), ...projects.map((p) => p.slug)];
   const router = useRouter();
   const [entries, setEntries] = useState<Entry[]>([
     { kind: "out", lines: [{ text: "Type `help` to see what this terminal can do. It reads real site data; it does not run system commands." }] },

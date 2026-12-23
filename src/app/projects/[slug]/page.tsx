@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProject, projects } from "@/data/projects";
+import { getContent } from "@/lib/content";
 import PageHead from "@/components/ui/PageHead";
 import Chips from "@/components/ui/Chips";
 
@@ -9,15 +9,11 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
-}
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = getProject(slug);
+  const p = (await getContent()).projects.find((x) => x.slug === slug);
   if (!p) return {};
   return {
     title: p.name,
@@ -29,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const p = getProject(slug);
+  const p = (await getContent()).projects.find((x) => x.slug === slug);
   if (!p) notFound();
 
   return (

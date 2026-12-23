@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { projects } from "@/data/projects";
 import PageHead from "@/components/ui/PageHead";
 import ProjectCard from "@/components/ui/ProjectCard";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/projects" },
 };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const { projects } = await getContent();
   return (
     <div className="wrap">
       <PageHead label="Projects" title="PROJECTS" lead="Documented projects with their real status. More case studies will be added as they are written." />

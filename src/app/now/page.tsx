@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { now } from "@/data/now";
 import PageHead from "@/components/ui/PageHead";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Now",
@@ -23,7 +23,8 @@ const Block = ({ label, items }: { label: string; items: string[] }) => (
   </section>
 );
 
-export default function NowPage() {
+export default async function NowPage() {
+  const { now } = await getContent();
   return (
     <div className="wrap">
       <PageHead

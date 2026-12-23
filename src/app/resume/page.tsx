@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import { profile } from "@/data/profile";
-import { projects } from "@/data/projects";
-import { timeline } from "@/data/experience";
-import { skills } from "@/data/skills";
 import PageHead from "@/components/ui/PageHead";
 import TrackedLink from "@/components/ui/TrackedLink";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Resume",
@@ -12,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/resume" },
 };
 
-export default function ResumePage() {
+export default async function ResumePage() {
+  const { profile, projects, timeline, skills } = await getContent();
   return (
     <div className="wrap">
       <PageHead label="Resume" title="RESUME" lead="The PDF below is the resume as supplied, unedited." />

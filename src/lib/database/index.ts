@@ -13,7 +13,7 @@ let schemaReady: Promise<void> | null = null;
 
 export const isDbConfigured = () => Boolean(process.env.DATABASE_URL);
 
-function getPool(): Pool {
+export function getPool(): Pool {
   if (!pool) {
     const url = process.env.DATABASE_URL!;
     const local = /localhost|127\.0\.0\.1/.test(url);
@@ -28,7 +28,7 @@ function getPool(): Pool {
 }
 
 /** Mirrors migrations/001_guestbook.sql so a fresh database works without a manual step. */
-function ensureSchema(): Promise<void> {
+export function ensureSchema(): Promise<void> {
   if (!schemaReady) {
     schemaReady = getPool()
       .query(

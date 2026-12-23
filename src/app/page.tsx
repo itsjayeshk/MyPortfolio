@@ -1,9 +1,5 @@
 import Link from "next/link";
-import { profile } from "@/data/profile";
-import { projects } from "@/data/projects";
-import { timeline } from "@/data/experience";
-import { posts, readingTime } from "@/data/blog";
-import { now } from "@/data/now";
+import { getContent, readingTime } from "@/lib/content";
 import { getGithubData } from "@/lib/github";
 import { getLeetCodeData } from "@/lib/leetcode";
 import ProjectCard from "@/components/ui/ProjectCard";
@@ -18,7 +14,8 @@ import { ContributionGraph, LeetCodePanel, RepoGrid } from "@/components/dashboa
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  const [github, leetcode] = await Promise.all([getGithubData(), getLeetCodeData()]);
+  const [github, leetcode, content] = await Promise.all([getGithubData(), getLeetCodeData(), getContent()]);
+  const { profile, projects, timeline, posts, now, skills, socialLinks } = content;
   const featured = projects.filter((p) => p.featured);
   const exploring = [...now.learning, ...now.exploring];
 
@@ -159,7 +156,7 @@ export default async function HomePage() {
       <Reveal>
         <section className="sec">
           <SectionHead label="Terminal" />
-          <Terminal />
+          <Terminal data={{ profile, projects, skills, timeline, socialLinks }} />
         </section>
       </Reveal>
 

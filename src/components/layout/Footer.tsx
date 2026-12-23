@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { profile } from "@/data/profile";
+import { getContent } from "@/lib/content";
 
-export default function Footer() {
+export default async function Footer() {
+  const { profile } = await getContent();
   return (
     <footer className="wrap">
       <div className="foot">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { timeline } from "@/data/experience";
 import PageHead from "@/components/ui/PageHead";
 import Timeline from "@/components/ui/Timeline";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Experience",
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/experience" },
 };
 
-export default function ExperiencePage() {
+export default async function ExperiencePage() {
+  const { timeline } = await getContent();
   return (
     <div className="wrap">
       <PageHead label="Experience" title="EXPERIENCE" lead="Education, leadership, clubs and open source. Only verified entries from the resume are listed." />

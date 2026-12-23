@@ -1,7 +1,8 @@
-import { skills } from "@/data/skills";
+import { getContent } from "@/lib/content";
 import Chips from "./Chips";
 
-export default function SkillsGrid() {
+export default async function SkillsGrid() {
+  const { skills } = await getContent();
   return (
     <div className="skills">
       {skills.map((g) => (

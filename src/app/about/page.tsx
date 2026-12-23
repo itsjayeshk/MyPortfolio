@@ -1,10 +1,9 @@
 
 import type { Metadata } from "next";
-import { profile } from "@/data/profile";
-import { now } from "@/data/now";
 import PageHead from "@/components/ui/PageHead";
 import SkillsGrid from "@/components/ui/SkillsGrid";
 import Chips from "@/components/ui/Chips";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About",
@@ -13,7 +12,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { profile, now } = await getContent();
   const learning = [...now.learning, ...now.exploring];
 
   return (

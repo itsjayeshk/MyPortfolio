@@ -1,10 +1,10 @@
-import { socialLinks } from "@/data/social-links";
-import { profile } from "@/data/profile";
+import { getContent } from "@/lib/content";
 import CopyEmail from "./CopyEmail";
 import TrackedLink from "@/components/ui/TrackedLink";
 
 /** "Find me around the internet." Links with no URL render as clearly not set, never as guesses. */
-export default function SocialLinks() {
+export default async function SocialLinks() {
+  const { socialLinks, profile } = await getContent();
   return (
     <div className="links">
       {socialLinks

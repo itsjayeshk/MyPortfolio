@@ -7,8 +7,8 @@ import FloatingKernel from "@/components/layout/FloatingKernel";
 import BackToTop from "@/components/layout/BackToTop";
 import CommandPalette, { type PaletteItem } from "@/components/layout/CommandPalette";
 import { profile } from "@/data/profile";
-import { projects } from "@/data/projects";
-import { socialLinks } from "@/data/social-links";
+import { getContent } from "@/lib/content";
+import type { SiteContent } from "@/types";
 
 const description =
   "Jayesh Khandelwal is a computer science undergraduate at VIT Pune who builds full-stack products, backend systems and AI applications.";
@@ -37,7 +37,7 @@ export const viewport: Viewport = {
 
 const themeInit = `(function(){try{var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();`;
 
-const personJsonLd = {
+const personJsonLd = ({ profile, socialLinks }: SiteContent) => ({
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
@@ -46,9 +46,9 @@ const personJsonLd = {
   jobTitle: "Computer Science undergraduate",
   alumniOf: { "@type": "CollegeOrUniversity", name: profile.education.institution },
   sameAs: socialLinks.filter((l) => l.url && l.id !== "email").map((l) => l.url),
-};
+});
 
-function paletteItems(): PaletteItem[] {
+function paletteItems({ projects, profile, socialLinks }: SiteContent): PaletteItem[] {
   const pages: [string, string][] = [
     ["Home", "/"],
     ["About", "/about"],
@@ -73,7 +73,8 @@ function paletteItems(): PaletteItem[] {
   return items;
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const content = await getContent();
   const plausible = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
   return (
     <html lang="en" suppressHydrationWarning>
@@ -87,7 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Doto:wght@400;700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
         />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd(content)) }} />
       </head>
       <body>
         <a className="skip" href="#main">
@@ -98,7 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <FloatingKernel />
         <BackToTop />
-        <CommandPalette items={paletteItems()} />
+        <CommandPalette items={paletteItems(content)} />
         {plausible && <Script defer data-domain={plausible} src="https://plausible.io/js/script.js" strategy="afterInteractive" />}
       </body>
     </html>
